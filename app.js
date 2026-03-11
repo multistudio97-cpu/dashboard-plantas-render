@@ -2,60 +2,191 @@ const express = require("express");
 const app = express();
 const port = process.env.PORT || 3001;
 
-app.get("/", (req, res) => res.type('html').send(html));
+const jugador = {
+  nombre: "Jugador Demo",
+  estado: "Activo",
+  nivel: 7,
+  puntaje: 1240,
+  ganadas: 12,
+  derrotas: 4,
+  planta: {
+    nombre: "Lunaria",
+    especie: "Flor de energía",
+    etapa: "Arbusto grande",
+    salud: 86,
+    agua: 72,
+    luz: 91,
+    estado: "Activa"
+  },
+  semillas: [
+    { tipo: "Rosa solar", cantidad: 4 },
+    { tipo: "Lirio lunar", cantidad: 2 },
+    { tipo: "Cactus cristal", cantidad: 6 }
+  ],
+  inventario: [
+    { item: "Agua especial", cantidad: 8, estado: "Activo" },
+    { item: "Fertilizante", cantidad: 3, estado: "Activo" },
+    { item: "Escudo vegetal", cantidad: 1, estado: "Inactivo" }
+  ],
+  historial: [
+    { actividad: "Riego a tiempo", cambio: "+10" },
+    { actividad: "Batalla ganada", cambio: "+25" },
+    { actividad: "Falta de cuidado", cambio: "-8" },
+    { actividad: "Cuidado continuo 7 días", cambio: "+40" }
+  ]
+};
 
-const server = app.listen(port, () => console.log(`Example app listening on port ${port}!`));
+app.get("/", (req, res) => {
+  res.type("html").send(`
+    <!DOCTYPE html>
+    <html lang="es">
+    <head>
+      <meta charset="UTF-8" />
+      <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+      <title>Dashboard de Plantas</title>
+      <style>
+        body {
+          margin: 0;
+          font-family: Arial, sans-serif;
+          background: #f4f8f3;
+          color: #1f2937;
+        }
+        .container {
+          max-width: 1100px;
+          margin: 0 auto;
+          padding: 24px;
+        }
+        .header {
+          background: linear-gradient(135deg, #14532d, #22c55e);
+          color: white;
+          padding: 24px;
+          border-radius: 18px;
+          margin-bottom: 20px;
+        }
+        .header h1 {
+          margin: 0 0 8px 0;
+        }
+        .grid {
+          display: grid;
+          grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+          gap: 16px;
+        }
+        .card {
+          background: white;
+          border-radius: 16px;
+          padding: 18px;
+          box-shadow: 0 6px 18px rgba(0,0,0,0.08);
+        }
+        .card h2 {
+          margin-top: 0;
+          font-size: 18px;
+          color: #166534;
+        }
+        .stat {
+          font-size: 28px;
+          font-weight: bold;
+          margin: 8px 0;
+        }
+        ul {
+          padding-left: 18px;
+          margin: 8px 0 0;
+        }
+        li {
+          margin-bottom: 8px;
+        }
+        .badge {
+          display: inline-block;
+          padding: 6px 12px;
+          border-radius: 999px;
+          background: #dcfce7;
+          color: #166534;
+          font-weight: bold;
+          margin-top: 8px;
+        }
+        .two-col {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          gap: 16px;
+          margin-top: 16px;
+        }
+        @media (max-width: 768px) {
+          .two-col {
+            grid-template-columns: 1fr;
+          }
+        }
+      </style>
+    </head>
+    <body>
+      <div class="container">
+        <div class="header">
+          <h1>Panel del jugador: ${jugador.nombre}</h1>
+          <p>Estado general: ${jugador.estado}</p>
+          <span class="badge">Plataforma de prueba en Render</span>
+        </div>
+
+        <div class="grid">
+          <div class="card">
+            <h2>Nivel</h2>
+            <div class="stat">${jugador.nivel}</div>
+          </div>
+          <div class="card">
+            <h2>Puntaje</h2>
+            <div class="stat">${jugador.puntaje}</div>
+          </div>
+          <div class="card">
+            <h2>Batallas ganadas</h2>
+            <div class="stat">${jugador.ganadas}</div>
+          </div>
+          <div class="card">
+            <h2>Derrotas</h2>
+            <div class="stat">${jugador.derrotas}</div>
+          </div>
+        </div>
+
+        <div class="two-col">
+          <div class="card">
+            <h2>Planta activa</h2>
+            <p><strong>Nombre:</strong> ${jugador.planta.nombre}</p>
+            <p><strong>Especie:</strong> ${jugador.planta.especie}</p>
+            <p><strong>Etapa:</strong> ${jugador.planta.etapa}</p>
+            <p><strong>Estado:</strong> ${jugador.planta.estado}</p>
+            <p><strong>Salud:</strong> ${jugador.planta.salud}%</p>
+            <p><strong>Agua:</strong> ${jugador.planta.agua}%</p>
+            <p><strong>Luz:</strong> ${jugador.planta.luz}%</p>
+          </div>
+
+          <div class="card">
+            <h2>Semillas disponibles</h2>
+            <ul>
+              ${jugador.semillas.map(s => `<li>${s.tipo} - ${s.cantidad}</li>`).join("")}
+            </ul>
+          </div>
+        </div>
+
+        <div class="two-col">
+          <div class="card">
+            <h2>Inventario</h2>
+            <ul>
+              ${jugador.inventario.map(i => `<li>${i.item} - Cantidad: ${i.cantidad} - Estado: ${i.estado}</li>`).join("")}
+            </ul>
+          </div>
+
+          <div class="card">
+            <h2>Historial de puntos</h2>
+            <ul>
+              ${jugador.historial.map(h => `<li>${h.actividad}: <strong>${h.cambio}</strong></li>`).join("")}
+            </ul>
+          </div>
+        </div>
+      </div>
+    </body>
+    </html>
+  `);
+});
+
+const server = app.listen(port, () => {
+  console.log(`Servidor escuchando en el puerto ${port}`);
+});
 
 server.keepAliveTimeout = 120 * 1000;
 server.headersTimeout = 120 * 1000;
-
-const html = `
-<!DOCTYPE html>
-<html>
-  <head>
-    <title>Hello from Render!</title>
-    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
-    <script>
-      setTimeout(() => {
-        confetti({
-          particleCount: 100,
-          spread: 70,
-          origin: { y: 0.6 },
-          disableForReducedMotion: true
-        });
-      }, 500);
-    </script>
-    <style>
-      @import url("https://p.typekit.net/p.css?s=1&k=vnd5zic&ht=tk&f=39475.39476.39477.39478.39479.39480.39481.39482&a=18673890&app=typekit&e=css");
-      @font-face {
-        font-family: "neo-sans";
-        src: url("https://use.typekit.net/af/00ac0a/00000000000000003b9b2033/27/l?primer=7cdcb44be4a7db8877ffa5c0007b8dd865b3bbc383831fe2ea177f62257a9191&fvd=n7&v=3") format("woff2"), url("https://use.typekit.net/af/00ac0a/00000000000000003b9b2033/27/d?primer=7cdcb44be4a7db8877ffa5c0007b8dd865b3bbc383831fe2ea177f62257a9191&fvd=n7&v=3") format("woff"), url("https://use.typekit.net/af/00ac0a/00000000000000003b9b2033/27/a?primer=7cdcb44be4a7db8877ffa5c0007b8dd865b3bbc383831fe2ea177f62257a9191&fvd=n7&v=3") format("opentype");
-        font-style: normal;
-        font-weight: 700;
-      }
-      html {
-        font-family: neo-sans;
-        font-weight: 700;
-        font-size: calc(62rem / 16);
-      }
-      body {
-        background: white;
-      }
-      section {
-        border-radius: 1em;
-        padding: 1em;
-        position: absolute;
-        top: 50%;
-        left: 50%;
-        margin-right: -50%;
-        transform: translate(-50%, -50%);
-      }
-    </style>
-  </head>
-  <body>
-    <section>
-      Hello from Render!
-    </section>
-  </body>
-</html>
-`
